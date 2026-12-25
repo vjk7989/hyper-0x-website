@@ -41,6 +41,11 @@ jobs:
         working-directory: site
         run: pnpm run build
 
+      # Until the new main site is built, the home page sends visitors to the app site.
+      # Remove this step to bring the home page in site/ back.
+      - name: Redirect the home page
+        run: cp redirect/index.html site/dist/index.html
+
       - name: Disable Jekyll
         run: touch site/dist/.nojekyll
 
