@@ -41,10 +41,16 @@ jobs:
         working-directory: site
         run: pnpm run build
 
-      # Until the new main site is built, the home page sends visitors to the app site.
-      # Remove this step to bring the home page in site/ back.
-      - name: Redirect the home page
-        run: cp redirect/index.html site/dist/index.html
+      # Until the new main site is built, every page sends visitors to the app site,
+      # and unknown addresses do the same through 404.html.
+      # Remove this step to bring the pages in site/ back.
+      - name: Redirect every page
+        run: |
+          find site/dist -type f -name '*.html' -exec cp redirect/index.html {} \;
+          cp redirect/index.html site/dist/404.html
+          find site/dist -maxdepth 1 -type f \( -name 'sitemap*.xml' -o -name 'rss.xml' -o -name 'llms*.txt' \) -delete
+          printf 'User-agent: *\nAllow: /\n' > site/dist/robots.txt
+          test -z "$(find site/dist -type f -name '*.html' ! -exec cmp -s redirect/index.html {} \; -print)"
 
       - name: Disable Jekyll
         run: touch site/dist/.nojekyll
